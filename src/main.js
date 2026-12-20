@@ -16,7 +16,7 @@ const rerollBtn = document.getElementById('reroll');
 let params, scene, camera, sceneRadius = 1;
 let dirty = true, dragging = false, autoSpin = true;
 let lastRender = 0;
-const view = { cell: 11, ss: 2 }; // cell px size + supersampling factor
+const view = { cell: 8, ss: 2 }; // fixed: 8px cells + 2x supersampling
 
 function init() {
   const q = new URLSearchParams(location.search).get('p');
@@ -30,11 +30,11 @@ function init() {
 }
 
 function rebuildControls() {
-  buildControls(document.getElementById('controls'), params, view, {
+  buildControls(document.getElementById('controls'), params, {
     onChange(kind) {
       if (kind === 'structural') rebuildScene();
-      else dirty = true; // 'recolor', 'render', 'view' only need a redraw
-      if (kind !== 'view') updateUrl();
+      else dirty = true; // 'recolor' and 'render' only need a redraw
+      updateUrl();
     },
   });
 }

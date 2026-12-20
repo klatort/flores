@@ -1,9 +1,16 @@
 // Control panel. Builds DOM controls bound to the params object.
 
-import { SPECIES, VASES, PALETTES, PALETTE_NAMES, bloomCount, setBloomCount } from './generator.js';
+import { SPECIES, VASES, PALETTE_NAMES, bloomCount, setBloomCount } from './generator.js';
 
-export function buildControls(container, params, view, cb) {
+export function buildControls(container, params, cb) {
   container.innerHTML = '';
+
+  const section = (title) => {
+    const h = document.createElement('div');
+    h.className = 'section-title';
+    h.textContent = title;
+    container.append(h);
+  };
 
   const makeRow = (labelText, valueText) => {
     const row = document.createElement('div');
@@ -19,9 +26,9 @@ export function buildControls(container, params, view, cb) {
     return { row, val };
   };
 
-  // --- per-species counts ---
-  const countsWrap = document.createElement('div');
-  countsWrap.className = 'counts';
+  // ---- Flowers ----------------------------------------------------------
+  section('Flowers');
+
   const countInputs = {};
   const countVals = {};
   for (const sp of SPECIES) {
@@ -36,12 +43,11 @@ export function buildControls(container, params, view, cb) {
       cb.onChange('structural');
     });
     countInputs[sp] = input; countVals[sp] = val;
-    row.append(input); countsWrap.append(row);
+    row.append(input); container.append(row);
   }
-  container.append(countsWrap);
 
-  // --- total bloom count (scales species proportionally) ---
-  const { row: bloomRow, val: bloomVal } = makeRow('blooms', bloomCount(params));
+  // total bloom count (scales species proportionally)
+  const { row: bloomRow, val: bloomVal } = makeRow('total blooms', bloomCount(params));
   const bloomInput = document.createElement('input');
   bloomInput.type = 'range'; bloomInput.min = '1'; bloomInput.max = '24'; bloomInput.step = '1';
   bloomInput.value = bloomCount(params);
@@ -59,18 +65,9 @@ export function buildControls(container, params, view, cb) {
   });
   bloomRow.append(bloomInput); container.append(bloomRow);
 
-  // --- cell resolution (smaller px = more, finer characters) ---
-  const { row: cellRow, val: cellVal } = makeRow('cell px', view.cell);
-  const cellInput = document.createElement('input');
-  cellInput.type = 'range'; cellInput.min = '8'; cellInput.max = '16'; cellInput.step = '1'; cellInput.value = view.cell;
-  cellInput.addEventListener('input', () => {
-    view.cell = +cellInput.value;
-    cellVal.textContent = cellInput.value;
-    cb.onChange('view');
-  });
-  cellRow.append(cellInput); container.append(cellRow);
+  // ---- Style ------------------------------------------------------------
+  section('Style');
 
-  // --- palette ---
   const palRow = makeRow('palette', '');
   palRow.val.remove();
   const palSelect = document.createElement('select');
@@ -81,7 +78,6 @@ export function buildControls(container, params, view, cb) {
   palSelect.addEventListener('change', () => { params.palette = palSelect.value; cb.onChange('recolor'); });
   palRow.row.append(palSelect); container.append(palRow.row);
 
-  // --- vase ---
   const vaseRow = makeRow('vase', '');
   vaseRow.val.remove();
   const vaseSelect = document.createElement('select');
@@ -92,12 +88,11 @@ export function buildControls(container, params, view, cb) {
   vaseSelect.addEventListener('change', () => { params.vase = vaseSelect.value; cb.onChange('structural'); });
   vaseRow.row.append(vaseSelect); container.append(vaseRow.row);
 
-  // --- mono toggle ---
   const monoRow = document.createElement('div');
   monoRow.className = 'row inline';
   const monoCb = document.createElement('input');
   monoCb.type = 'checkbox'; monoCb.checked = !!params.mono; monoCb.id = 'mono';
-  const monoLabel = document.createElement('label'); monoLabel.htmlFor = 'mono'; monoLabel.textContent = 'monochrome';
+  const monoLabel = document.createElement('label'); monoLabel.htmlFor = 'mono'; monoLabel.textContent = 'monochrome (density only)';
   monoCb.addEventListener('change', () => { params.mono = monoCb.checked; cb.onChange('render'); });
   monoRow.append(monoCb, monoLabel); container.append(monoRow);
 
